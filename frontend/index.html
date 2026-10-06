@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Poetas Renacidxs — Organización cultural de poesía, teatro y recitales en vivo. Valle de Aburrá, Medellín.">
+  <link rel="canonical" href="https://poetasrenacidos.com/">
+  <title>POETAS RENACIDXS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700;900&family=Space+Mono&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer" class="cart-drawer">
+    <div class="cart-header">
+      <h2>Tu Pedido</h2>
+      <button id="close-cart" class="cart-close">✕</button>
+    </div>
+    <div id="cart-items" class="cart-items">
+      <p class="cart-empty">Tu pedido está vacío.</p>
+    </div>
+    <div class="cart-footer">
+      <div class="cart-total">
+        <span class="cart-total-label">TOTAL</span>
+        <span class="cart-total-amount">$<span id="total-price">0</span></span>
+      </div>
+      <button id="checkout-btn" class="btn">[ PEDIR POR WHATSAPP ]</button>
+    </div>
+  </div>
+
+  <!-- ENROLLMENT MODAL -->
+  <div id="enrollment-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Inscripción Escuela</h2>
+        <button id="close-enrollment" class="modal-close">✕</button>
+      </div>
+      <form id="enrollment-form" class="brutalist-form">
+        <!-- Anti-Spam Honeypot Field -->
+        <input type="text" id="honey" name="_honey" style="display: none;">
+
+        <div class="form-group">
+          <label for="student-name">Nombre Completo</label>
+          <input type="text" id="student-name" name="Nombre" required
+            pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ']+(\s+[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ']+)+$" minlength="4" maxlength="40"
+            title="Ingresa tu nombre y apellido (mínimo dos palabras entre 4 y 40 caracteres)"
+            placeholder="Tu nombre y apellido">
+        </div>
+        <div class="form-group">
+          <label for="student-email">Correo Electrónico</label>
+          <input type="email" id="student-email" name="Email" required
+            pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"
+            title="Ingresa un correo electrónico válido (ej: nombre@dominio.com)" placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="student-phone">Teléfono / WhatsApp</label>
+          <input type="tel" id="student-phone" name="Teléfono" required pattern="[0-9]{10}"
+            title="El teléfono debe tener exactamente 10 dígitos numéricos (ej: 3001234567)"
+            placeholder="Ej: 3001234567">
+        </div>
+        <div class="form-group">
+          <label for="course-select">Taller de Interés</label>
+          <select id="course-select" name="Curso" required>
+            <option value="" disabled selected>Cargando talleres disponibles...</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn--solid brutalist-submit-btn">[ ENVIAR INSCRIPCIÓN ]</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SIGNUP MODAL -->
+  <div id="signup-modal" class="modal">
+    <div class="modal-content modal-content--scrollable">
+      <div class="modal-header">
+        <h2>Únete a la Escuela</h2>
+        <button id="close-signup" class="modal-close">✕</button>
+      </div>
+      <div class="tab-group">
+        <button id="btn-tab-user" type="button" class="btn btn--solid btn--tab">SOY LECTOR / ESTUDIANTE</button>
+        <button id="btn-tab-tallerista" type="button" class="btn btn--tab">QUIERO SER TALLERISTA</button>
+      </div>
+      <form id="signup-user-form" class="brutalist-form">
+        <div class="form-group">
+          <label for="user-name">Nombre Completo</label>
+          <input type="text" id="user-name" required placeholder="Tu nombre y apellido">
+        </div>
+        <div class="form-group">
+          <label for="user-email">Correo Electrónico</label>
+          <input type="email" id="user-email" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="user-phone">Teléfono</label>
+          <input type="tel" id="user-phone" required placeholder="Ej: 3001234567">
+        </div>
+        <div class="form-group">
+          <label for="user-dob">Fecha de Nacimiento</label>
+          <input type="date" id="user-dob" required>
+        </div>
+        <div class="form-group">
+          <label for="user-bio">Biografía Breve (opcional)</label>
+          <input type="text" id="user-bio" placeholder="Cuéntanos algo de ti">
+        </div>
+        <div class="form-group">
+          <label for="user-artes">Arte Favorita</label>
+          <select id="user-artes" class="brutalist-select" required>
+            <option value="" disabled selected>Selecciona tu disciplina favorita</option>
+            <option value="literatura">Literatura / Poesía</option>
+            <option value="musica">Música</option>
+            <option value="teatro">Teatro</option>
+            <option value="danza">Danza</option>
+            <option value="pintura">Pintura</option>
+            <option value="escultura">Escultura</option>
+            <option value="cine">Cine / Audiovisual</option>
+            <option value="arquitectura">Arquitectura</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="user-password">Contraseña</label>
+          <input type="password" id="user-password" required placeholder="Crea tu contraseña para ingresar">
+        </div>
+        <button type="submit" class="btn btn--solid brutalist-submit-btn">[ COMPLETAR REGISTRO ]</button>
+      </form>
+      <form id="signup-tallerista-form" class="brutalist-form" style="display: none;">
+        <div class="form-group">
+          <label for="tall-name">Nombre Completo</label>
+          <input type="text" id="tall-name" required placeholder="Tu nombre y apellido">
+        </div>
+        <div class="form-group">
+          <label for="tall-email">Correo Electrónico</label>
+          <input type="email" id="tall-email" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="tall-phone">Teléfono</label>
+          <input type="tel" id="tall-phone" required placeholder="Ej: 3001234567">
+        </div>
+        <div class="form-group">
+          <label for="tall-area">Área de Formación</label>
+          <select id="tall-area" required class="brutalist-select">
+            <option value="" disabled selected>Selecciona una disciplina</option>
+            <option value="arquitectura">Arquitectura</option>
+            <option value="escultura">Escultura</option>
+            <option value="pintura">Pintura</option>
+            <option value="musica">Música</option>
+            <option value="literatura">Literatura / Poesía</option>
+            <option value="danza">Danza</option>
+            <option value="teatro">Teatro</option>
+            <option value="cine">Cine / Audiovisual</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="tall-exp">Años de Experiencia</label>
+          <input type="number" id="tall-exp" min="0" required placeholder="Ej: 5">
+        </div>
+        <div class="form-group">
+          <label for="tall-bio">Biografía y Propuesta de Taller</label>
+          <textarea id="tall-bio" required rows="3" placeholder="Cuéntanos tu experiencia y qué quieres enseñar" class="brutalist-textarea"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="tall-password">Contraseña</label>
+          <input type="password" id="tall-password" required placeholder="Crea tu contraseña para ingresar">
+        </div>
+        <button type="submit" class="btn btn--solid brutalist-submit-btn">[ ENVIAR SOLICITUD TALLERISTA ]</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FLOATING LOGIN BUBBLE -->
+  <div class="login-bubble-container" id="login-bubble-container">
+    <button class="login-bubble-close" id="close-login-bubble" title="Ocultar acceso">✕</button>
+    <button class="login-bubble" id="login-bubble-btn" title="Ingresar a mi cuenta">👤</button>
+  </div>
+
+  <!-- LOGIN MODAL -->
+  <div id="login-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Iniciar Sesión</h2>
+        <button id="close-login" class="modal-close">✕</button>
+      </div>
+      <form id="login-form" class="brutalist-form">
+        <div class="form-group">
+          <label>Rol</label>
+          <div class="tab-group" style="margin-bottom: 0.5rem;">
+            <label class="role-option-label">
+              <input type="radio" name="login-role" value="usuario" checked> Lector / Estudiante
+            </label>
+            <label class="role-option-label">
+              <input type="radio" name="login-role" value="tallerista"> Tallerista
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="login-email">Correo Electrónico</label>
+          <input type="email" id="login-email" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn--solid brutalist-submit-btn">[ INGRESAR ]</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL / DASHBOARD -->
+  <div id="profile-modal" class="modal">
+    <div class="modal-content modal-content--scrollable">
+      <div class="modal-header">
+        <h2 id="profile-title">Mi Perfil</h2>
+        <button id="close-profile" class="modal-close">✕</button>
+      </div>
+      
+      <!-- Preview / Uploader de foto de perfil -->
+      <div class="profile-pic-container">
+        <img id="profile-pic-preview" src="https://via.placeholder.com/80" alt="Foto de perfil" class="profile-pic-preview">
+        <label class="profile-pic-input-btn">
+          [ SUBIR FOTO ]
+          <input type="file" id="profile-pic-file" accept="image/*">
+        </label>
+      </div>
+
+      <!-- Formulario para editar información -->
+      <form id="profile-form" class="brutalist-form">
+        <div class="form-group">
+          <label for="profile-name">Nombre / Nombre Completo</label>
+          <input type="text" id="profile-name" required>
+        </div>
+        <div class="form-group">
+          <label for="profile-phone">Teléfono</label>
+          <input type="tel" id="profile-phone" required>
+        </div>
+        <div class="form-group">
+          <label for="profile-bio">Biografía</label>
+          <textarea id="profile-bio" rows="2" class="brutalist-textarea"></textarea>
+        </div>
+        
+        <!-- Campo adicional para estudiantes -->
+        <div class="form-group" id="profile-artes-group">
+          <label for="profile-artes">Artes Favoritas (Separadas por comas)</label>
+          <input type="text" id="profile-artes">
+        </div>
+
+        <!-- Campo adicional para talleristas -->
+        <div class="form-group" id="profile-tallerista-group" style="display: none;">
+          <div class="form-group">
+            <label for="profile-area">Área de Formación</label>
+            <input type="text" id="profile-area">
+          </div>
+          <div class="form-group">
+            <label for="profile-exp">Años de Experiencia</label>
+            <input type="number" id="profile-exp">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="profile-password">Cambiar Contraseña (Dejar vacío para no cambiar)</label>
+          <input type="password" id="profile-password" placeholder="Nueva contraseña">
+        </div>
+
+        <button type="submit" class="btn btn--solid brutalist-submit-btn" style="margin-bottom: 1rem;">[ GUARDAR CAMBIOS ]</button>
+      </form>
+
+      <!-- Lista de talleres -->
+      <div class="profile-talleres-section">
+        <h3 id="profile-talleres-title" style="margin-bottom: 0.8rem;">Mis Talleres</h3>
+        <div id="profile-talleres-list" style="display: flex; flex-direction: column; gap: 0.5rem;">
+          <!-- Se llena dinámicamente -->
+        </div>
+      </div>
+
+      <button id="profile-logout-btn" class="btn" style="width: 100%; border-color: var(--red); color: var(--red); margin-top: 2rem;">[ CERRAR SESIÓN ]</button>
+    </div>
+  </div>
+
+
+
+  <!-- HORIZONTAL SCROLL CONTAINER -->
+  <div class="scroll-container" id="scroll-container">
+
+    <!-- 01 · HERO -->
+    <section id="panel-hero" class="panel panel-dark">
+    <picture class="hero-media">
+      <source srcset="hero-video.mp4" type="video/mp4" media="(min-width: 768px)">
+      <img src="hero-image.jpg" alt="Poetas Renacidxs – Hero" loading="lazy">
+    </picture>
+    <div class="panel-inner panel-inner--center">
+        <h1 class="title-xl">POETAS<br>RENACIDXS</h1>
+        <span class="label hero-label">Organización Cultural · Valle de Aburrá</span>
+      </div>
+    </section>
+
+    <!-- 02 · MANIFIESTO -->
+    <section id="panel-manifiesto" class="panel panel-dark">
+      <div class="panel-inner">
+        <div class="divider"></div>
+        <span class="label">Manifiesto</span>
+        <p class="manifesto-body">
+          La construcción de una mejor sociedad es nuestro principal objetivo, un cambio que inicia a nivel individual y a través de la comunidad.<br><br>
+          La amistad y el arte tienen como objetivo la emancipación del individuo, sus memorias, sus sentimientos, en últimas su psique.
+        </p>
+      </div>
+    </section>
+
+    <!-- 03 · LA ESCUELA -->
+    <section id="panel-escuela" class="panel panel-dark">
+      <img src="taller-escuela.jpg" alt="Escuela Poetas Renacidxs">
+      <div class="panel-inner">
+        <div class="divider"></div>
+        <span class="label">Formación</span>
+        <h2 class="title-lg">La<br>Escuela</h2>
+        <p class="manifesto-body escuela-desc">
+          Talleres de autoconocimiento, masterclass de poesía y expresión escénica. Formamos creadores.
+        </p>
+        <button type="button" class="btn escuela-btn" id="inscribirse-btn">[ Inscribirse ]</button>
+      </div>
+    </section>
+
+    <!-- 04 · PUBLICACIONES -->
+    <section id="panel-publicaciones" class="panel panel-dark">
+      <div class="panel-inner panel-inner--center">
+        <div class="products-grid">
+          <!-- Ticket 1: Fanzine -->
+          <article class="ticket-card">
+            <div class="ticket-header">
+              <span class="ticket-id">ID: FNZ-001</span>
+              <span class="ticket-category">PUBLICACIÓN INDEPENDIENTE</span>
+            </div>
+            <div class="ticket-image-container">
+              <img src="fanzine.jpg" alt="Fanzine" class="ticket-image">
+            </div>
+            <div class="ticket-body">
+              <h3 class="ticket-title">FANZINE<br>VOL. 1</h3>
+              <div class="ticket-meta">
+                <p><span>PÁGINAS:</span> <span>48</span></p>
+                <p><span>FORMATO:</span> <span>A5</span></p>
+                <p><span>EDICIÓN:</span> <span>LIMITADA</span></p>
+              </div>
+            </div>
+            <div class="ticket-footer">
+              <span class="ticket-price">$15.000</span>
+              <button type="button" class="btn add-to-cart" data-product="Fanzine Vol.1" data-price="15000">[ AÑADIR
+                ]</button>
+            </div>
+          </article>
+
+          <!-- Ticket 2: Libro -->
+          <article class="ticket-card">
+            <div class="ticket-header">
+              <span class="ticket-id">ID: LBR-001</span>
+              <span class="ticket-category">POEMARIO</span>
+            </div>
+            <div class="ticket-image-container">
+              <img src="escuela-bg.jpg" alt="Libro" class="ticket-image">
+            </div>
+            <div class="ticket-body">
+              <h3 class="ticket-title">ANTOLOGÍA<br>RENACIDX</h3>
+              <div class="ticket-meta">
+                <p><span>PÁGINAS:</span> <span>120</span></p>
+                <p><span>FORMATO:</span> <span>14x21</span></p>
+                <p><span>ISBN:</span> <span>978-X-XX</span></p>
+              </div>
+            </div>
+            <div class="ticket-footer">
+              <span class="ticket-price">$35.000</span>
+              <button type="button" class="btn add-to-cart" data-product="Libro Antología" data-price="35000">[ AÑADIR
+                ]</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="navbar">
+    <a href="#panel-hero" class="navbar-logo" id="nav-logo">POETAS <span>RENACIDXS</span></a>
+
+    <div class="nav-links" id="nav-links">
+      <a href="#panel-manifiesto" class="nav-link">Manifiesto</a>
+      <a href="#panel-escuela" class="nav-link">La Escuela</a>
+      <a href="#panel-publicaciones" class="nav-link">Publicaciones</a>
+      <button id="nav-signup"
+        style="background: none; border: none; cursor: pointer; color: var(--red); font-weight: bold; font-family: inherit; font-size: 1rem; margin-left: 1rem;">Sign
+        Up</button>
+    </div>
+
+    <!-- HAMBURGER MENU BUTTON -->
+    <button id="menu-toggle" class="menu-toggle-btn" aria-label="Abrir Menú">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <button id="cart-toggle" class="cart-btn">CARRITO (0)</button>
+  </nav>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

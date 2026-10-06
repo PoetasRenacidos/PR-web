@@ -7,3 +7,7 @@ __pycache__/
 pr38_web/pr38_web/secrets.ini
 
 pr38_web/*.log
+
+pyrightconfig.json
+
+.vscode
