@@ -12,6 +12,27 @@ const AppState = {
 
 const API_URL = window.location.origin.startsWith('http') ? `${window.location.origin}/api` : "http://127.0.0.1:8000/api";
 
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return decodeURIComponent(parts.pop().split(';').shift());
+  return '';
+}
+
+function apiFetch(url, options = {}) {
+  const method = (options.method || 'GET').toUpperCase();
+  const headers = { ...(options.headers || {}) };
+  if (method !== 'GET' && method !== 'HEAD') {
+    const csrfToken = getCookie('csrftoken');
+    if (csrfToken) headers['X-CSRFToken'] = csrfToken;
+  }
+  return fetch(url, {
+    ...options,
+    headers,
+    credentials: 'same-origin'
+  });
+}
+
 // 2. DOM SELECTOR CACHE
 const DOM = {
   // Navigation & Layout
@@ -257,15 +278,34 @@ function renderCart() {
   }
 
   const total = AppState.cart.reduce((sum, item) => sum + item.price, 0);
-  DOM.cartItemsEl.innerHTML = AppState.cart.map((item, i) => `
-    <div class="cart-item">
-      <div class="cart-item-info">
-        <div class="cart-item-name">${item.product}</div>
-        <div class="cart-item-price">$${item.price}</div>
-      </div>
-      <button class="cart-item-remove" data-index="${i}">Quitar</button>
-    </div>
-  `).join('');
+  DOM.cartItemsEl.innerHTML = '';
+  AppState.cart.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'cart-item';
+
+    const info = document.createElement('div');
+    info.className = 'cart-item-info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'cart-item-name';
+    nameEl.textContent = item.product;
+
+    const priceEl = document.createElement('div');
+    priceEl.className = 'cart-item-price';
+    priceEl.textContent = `$${item.price}`;
+
+    info.appendChild(nameEl);
+    info.appendChild(priceEl);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'cart-item-remove';
+    removeBtn.dataset.index = String(i);
+    removeBtn.textContent = 'Quitar';
+
+    row.appendChild(info);
+    row.appendChild(removeBtn);
+    DOM.cartItemsEl.appendChild(row);
+  });
 
   DOM.totalPriceEl.textContent = total;
 }
@@ -326,10 +366,11 @@ DOM.enrollmentForm.addEventListener('submit', (e) => {
     nombre: document.getElementById('student-name').value.trim(),
     email: document.getElementById('student-email').value.trim(),
     telefono: document.getElementById('student-phone').value.trim(),
-    taller_id: parseInt(DOM.courseSelect.value)
+    taller_id: parseInt(DOM.courseSelect.value),
+    _honey: document.getElementById('honey') ? document.getElementById('honey').value : ''
   };
 
-  fetch(`${API_URL}/inscripcion`, {
+  apiFetch(`${API_URL}/inscripcion`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -391,7 +432,7 @@ DOM.signupUserForm.addEventListener('submit', (e) => {
     password: document.getElementById('user-password').value
   };
 
-  fetch(`${API_URL}/usuario`, {
+  apiFetch(`${API_URL}/usuario`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -428,7 +469,7 @@ DOM.signupTalleristaForm.addEventListener('submit', (e) => {
     password: document.getElementById('tall-password').value
   };
 
-  fetch(`${API_URL}/tallerista`, {
+  apiFetch(`${API_URL}/tallerista`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
@@ -436,12 +477,13 @@ DOM.signupTalleristaForm.addEventListener('submit', (e) => {
   .then(res => res.json().then(data => ({ status: res.status, body: data })))
   .then(({ status, body }) => {
     if (status === 200) {
+      const { password, ...safePayload } = payload;
       fetch("https://formsubmit.co/ajax/poetasrenacidos@gmail.com", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
-          _subject: `Nueva Solicitud de Tallerista: ${payload.nombre}`,
-          ...payload
+          _subject: `Nueva Solicitud de Tallerista: ${safePayload.nombre}`,
+          ...safePayload
         })
       });
 
@@ -491,7 +533,7 @@ DOM.loginForm.addEventListener('submit', (e) => {
   const password = document.getElementById('login-password').value;
   const rol = DOM.loginForm.querySelector('input[name="login-role"]:checked').value;
 
-  fetch(`${API_URL}/login`, {
+  apiFetch(`${API_URL}/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password, rol })
@@ -529,6 +571,17 @@ function actualizarBurbujaLogin(userData) {
 DOM.profilePicFile.addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (file) {
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+    if (!allowedTypes.includes(file.type)) {
+      alert("Solo se permiten imágenes PNG, JPEG, WEBP o GIF.");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 1_500_000) {
+      alert("La imagen supera el tamaño máximo permitido (1.5 MB).");
+      e.target.value = "";
+      return;
+    }
     const reader = new FileReader();
     reader.onload = function(event) {
       tempProfilePicBase64 = event.target.result;
@@ -564,10 +617,17 @@ function abrirPanelPerfil(userData) {
     userData.talleres.forEach(t => {
       const div = document.createElement('div');
       div.className = 'profile-taller-card';
-      div.innerHTML = `
-        <strong class="profile-taller-title">${t.titulo}</strong>
-        <span class="profile-taller-meta">Lugar: ${t.lugar} | Horario: ${t.horario}</span>
-      `;
+
+      const titleEl = document.createElement('strong');
+      titleEl.className = 'profile-taller-title';
+      titleEl.textContent = t.titulo;
+
+      const metaEl = document.createElement('span');
+      metaEl.className = 'profile-taller-meta';
+      metaEl.textContent = `Lugar: ${t.lugar} | Horario: ${t.horario}`;
+
+      div.appendChild(titleEl);
+      div.appendChild(metaEl);
       DOM.profileTalleresList.appendChild(div);
     });
   } else {
@@ -613,12 +673,19 @@ DOM.profileForm.addEventListener('submit', (e) => {
   const newPass = DOM.profilePassword.value;
   if (newPass) payload.password = newPass;
 
-  fetch(url, {
+  apiFetch(url, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   })
   .then(res => {
+    if (res.status === 401 || res.status === 403) {
+      localStorage.removeItem('poetas_session');
+      actualizarBurbujaLogin(null);
+      ModalHelper.close(DOM.profileModal);
+      ModalHelper.open(DOM.loginModal);
+      throw new Error("Tu sesión expiró o no es válida. Por favor inicia sesión de nuevo.");
+    }
     if (!res.ok) return res.json().then(data => { throw new Error(data.error || "Error"); });
     return res.json();
   })
@@ -634,13 +701,31 @@ DOM.profileForm.addEventListener('submit', (e) => {
 });
 
 DOM.profileLogoutBtn.addEventListener('click', () => {
+  apiFetch(`${API_URL}/logout`, { method: "POST" }).catch(() => {});
   localStorage.removeItem('poetas_session');
   actualizarBurbujaLogin(null);
   ModalHelper.close(DOM.profileModal);
 });
 
-const currentSession = JSON.parse(localStorage.getItem('poetas_session'));
-if (currentSession) {
-  actualizarBurbujaLogin(currentSession);
+async function syncServerSession() {
+  const localSession = JSON.parse(localStorage.getItem('poetas_session'));
+  if (localSession) {
+    actualizarBurbujaLogin(localSession);
+  }
+  try {
+    const res = await apiFetch(`${API_URL}/me`);
+    if (res.ok) {
+      const serverUser = await res.json();
+      localStorage.setItem('poetas_session', JSON.stringify(serverUser));
+      actualizarBurbujaLogin(serverUser);
+    } else if (res.status === 401 && localSession) {
+      localStorage.removeItem('poetas_session');
+      actualizarBurbujaLogin(null);
+    }
+  } catch (err) {
+    // Keep local UI state if server is unreachable
+  }
 }
+
+syncServerSession();
 
