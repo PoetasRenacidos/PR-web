@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+# pyrefly: ignore [untyped-import]
 from django.db import models
 from apps.users.models import UsuarioTallerista, UsuarioBase
 
@@ -16,6 +17,7 @@ ARTES_CHOICES = [
 ]
 
 class Taller(models.Model):
+    objects = models.Manager()
     nombre = models.CharField(max_length=254, verbose_name="Nombre del taller")
     tipo_taller = models.CharField(choices=ARTES_CHOICES, max_length=30, verbose_name="Área relacionada")
     fk_tallerista = models.ForeignKey(
@@ -32,6 +34,7 @@ class Taller(models.Model):
     aforo_max = models.PositiveSmallIntegerField(blank=True, null=True, verbose_name="Aforo máximo")
 
 class usuario_por_taller(models.Model): # Modelo intermedio entre USUARIO y TALLER.
+    objects = models.Manager()
     fk_UsuarioBase = models.ForeignKey(UsuarioBase, on_delete=models.CASCADE)
     fk_Taller = models.ForeignKey(Taller, on_delete=models.CASCADE)
 
