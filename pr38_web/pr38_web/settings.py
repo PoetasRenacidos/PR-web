@@ -66,7 +66,7 @@ ROOT_URLCONF = 'pr38_web.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR.parent / 'frontend'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -86,15 +86,15 @@ WSGI_APPLICATION = 'pr38_web.wsgi.application'
 # https://docs.djangoproject.com/en/4.1/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': security_config['database']['DB_NAME'],
-        'USER': security_config['database']['DB_USER'],
-        'PASSWORD': security_config['database']['DB_PASSWORD'],
-        'HOST': security_config['database']['DB_HOST'],
-        'PORT': security_config['database']['DB_PORT']
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': security_config['database']['DB_NAME'],
+            'USER': security_config['database']['DB_USER'],
+            'PASSWORD': security_config['database']['DB_PASSWORD'],
+            'HOST': security_config['database']['DB_HOST'],
+            'PORT': security_config['database']['DB_PORT']
+        }
     }
-}
 
 
 # Password validation
@@ -131,7 +131,10 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.1/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [
+    BASE_DIR.parent / 'frontend',
+]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
@@ -143,3 +146,12 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_ROOT = BASE_DIR / 'Media'
 MEDIA_URL = '/media/'
+
+
+# Seguridad de sesiones y cookies
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+if not DEBUG:
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
